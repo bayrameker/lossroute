@@ -40,6 +40,10 @@ python -m pip install .
 python -m lossroute sweep examples.reducers:weighted --objective weighted_mean
 ```
 
+## Checks against training libraries
+
+Changing the validation group size flipped which of two fixed forecasts had the lower error in NeuralForecast 3.4.1. [Inspect the measured weights](examples/field/#read-the-first-measurement-offline) with the single-file CLI, or [run the three CPU checks](examples/field/) for masked validation, FP16 accumulation in PyTorch Forecasting and padded action chunks in TorchRL.
+
 ## Test your own reduction
 
 A callback receives a grid of unreduced losses and a batch. Weights belong to rows. A true mask entry includes the position. This example tests a mean over valid targets.
