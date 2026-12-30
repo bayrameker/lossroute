@@ -1,0 +1,90 @@
+{
+  "before": {
+    "source": "statsmodels.datasets.co2, 0.15.0",
+    "first_target": "1959-03-28",
+    "last_target": "2001-12-29",
+    "weeks": 2284,
+    "missing": 59,
+    "lag": 52,
+    "horizon": 4,
+    "windows": 558,
+    "empty_windows": 4,
+    "observed_targets": 2190,
+    "missing_targets": 42,
+    "reference_mae": 1.3289497716894976,
+    "scores": {
+      "1": {
+        "measured_mae": 1.3151284348864993,
+        "reconstructed_mae": 1.3151284348864993,
+        "scale": 0.992831541218638,
+        "moved_share": 0.011486408519196238,
+        "status": "mismatch"
+      },
+      "8": {
+        "measured_mae": 1.3214431744247128,
+        "reconstructed_mae": 1.3214431744247128,
+        "scale": 1.0,
+        "moved_share": 0.01642853635783374,
+        "status": "mismatch"
+      },
+      "32": {
+        "measured_mae": 1.3228938563034556,
+        "reconstructed_mae": 1.3228938563034554,
+        "scale": 1.0,
+        "moved_share": 0.013408945843766869,
+        "status": "mismatch"
+      },
+      "-1": {
+        "measured_mae": 1.3289497716894976,
+        "reconstructed_mae": 1.3289497716894974,
+        "scale": 1.0,
+        "moved_share": 0.0,
+        "status": "pass"
+      }
+    }
+  },
+  "patched": {
+    "source": "statsmodels.datasets.co2, 0.15.0",
+    "first_target": "1959-03-28",
+    "last_target": "2001-12-29",
+    "weeks": 2284,
+    "missing": 59,
+    "lag": 52,
+    "horizon": 4,
+    "windows": 558,
+    "empty_windows": 4,
+    "observed_targets": 2190,
+    "missing_targets": 42,
+    "reference_mae": 1.3289497716894976,
+    "scores": {
+      "1": {
+        "measured_mae": 1.3289497716894976,
+        "reconstructed_mae": 1.3289497716894974,
+        "scale": 1.0,
+        "moved_share": 0.0,
+        "status": "pass"
+      },
+      "8": {
+        "measured_mae": 1.3289497716894974,
+        "reconstructed_mae": 1.3289497716894974,
+        "scale": 1.0,
+        "moved_share": 0.0,
+        "status": "pass"
+      },
+      "32": {
+        "measured_mae": 1.3289497716894976,
+        "reconstructed_mae": 1.3289497716894974,
+        "scale": 1.0,
+        "moved_share": 0.0,
+        "status": "pass"
+      },
+      "-1": {
+        "measured_mae": 1.3289497716894976,
+        "reconstructed_mae": 1.3289497716894974,
+        "scale": 1.0,
+        "moved_share": 0.0,
+        "status": "pass"
+      }
+    }
+  }
+}

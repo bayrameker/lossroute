@@ -4,7 +4,7 @@
 
 Give LossRoute the part of your training code that turns a grid of losses into one number. It measures the weight of each cell, compares the result with your intended objective and, on a mismatch, runs a concrete counterexample through your function.
 
-[Download the offline report](https://github.com/bayrameker/lossroute/releases/download/v0.1.0/lossroute-gallery.html) · [Single-file CLI](https://github.com/bayrameker/lossroute/releases/download/v0.1.0/lossroute.pyz) · [Experiments](docs/evidence.md) · [Method](docs/method.md)
+[Download the offline report](https://github.com/bayrameker/lossroute/releases/download/v0.1.0/lossroute-gallery.html) · [Single-file CLI](https://github.com/bayrameker/lossroute/releases/download/v0.1.0/lossroute.pyz) · [CSV forecast check](docs/forecast-check.md) · [Experiments](docs/evidence.md) · [Method](docs/method.md)
 
 ## A loss of 1 can hide a mistake
 
@@ -40,9 +40,17 @@ python -m pip install .
 python -m lossroute sweep examples.reducers:weighted --objective weighted_mean
 ```
 
-## Checks against training libraries
+## Does batching change which forecast wins?
 
-Changing the validation group size flipped which of two fixed forecasts had the lower error in NeuralForecast 3.4.1. [Inspect the measured weights](examples/field/#read-the-first-measurement-offline) with the single-file CLI, or [run the three CPU checks](examples/field/) for masked validation, FP16 accumulation in PyTorch Forecasting and padded action chunks in TorchRL.
+In NeuralForecast 3.4.1, the same two forecasts traded places when I changed the validation group size. The [CSV tool](https://github.com/bayrameker/lossroute/releases/download/field-checks-2026-12-30/lossroute-forecast.pyz) lets you compare the two scoring rules on your own data. Try it without installing a training library.
+
+```sh
+python lossroute-forecast.pyz --demo
+```
+
+The demo exits 1 and prints `Ranking changed   YES`. With `--group-size -1` the two rules agree. The [walkthrough](docs/forecast-check.md) includes a CSV example and a check on 2,190 weekly CO₂ observations.
+
+[Run three library checks](examples/field/) · [Explore ten measurements offline](https://github.com/bayrameker/lossroute/releases/download/field-checks-2026-12-30/LossRoute-Maps.html) · [Download all field checks](https://github.com/bayrameker/lossroute/releases/tag/field-checks-2026-12-30)
 
 ## Test your own reduction
 

@@ -89,3 +89,62 @@ def test_offline_archive_contains_source_license_and_viewer(tmp_path):
         cwd=tmp_path,
     )
     assert mismatch.returncode == 1
+
+
+def test_forecast_zipapp_runs_example_and_csv_offline(tmp_path):
+    archive = tmp_path / "lossroute-forecast.pyz"
+    build = [
+        sys.executable,
+        "-I",
+        str(ROOT / "tools/build_zipapp.py"),
+        "--forecast",
+        "--out",
+        str(archive),
+    ]
+    subprocess.run(build, cwd=tmp_path, check=True)
+    original = archive.read_bytes()
+    subprocess.run(build, cwd=tmp_path, check=True)
+    assert archive.read_bytes() == original
+    with ZipFile(archive) as z:
+        assert z.read("LICENSE") == (ROOT / "LICENSE").read_bytes()
+        assert (
+            z.read("forecast_check.py")
+            == (ROOT / "examples/field/forecast_check.py").read_bytes()
+        )
+    run = [sys.executable, "-I", str(archive), "--json"]
+    demo = subprocess.run([*run, "--demo"], cwd=tmp_path, capture_output=True)
+    assert demo.returncode == 1
+    assert json.loads(demo.stdout)["ranking_changed"] is True
+    args = ["--csv", str(ROOT / "examples/field/two-windows.csv"), "--horizon", "2"]
+    probe = subprocess.run(
+        [*run, *args, "--html", "weights.html"], cwd=tmp_path, capture_output=True
+    )
+    assert probe.returncode == 1 and probe.stdout == demo.stdout
+    assert "Simulated MAE" in (tmp_path / "weights.html").read_text(encoding="utf-8")
+    pooled = subprocess.run(
+        [*run, *args, "--group-size", "-1"], cwd=tmp_path, check=True, capture_output=True
+    )
+    assert json.loads(pooled.stdout)["ranking_changed"] is False
+
+
+def test_seasonal_forecast_matches_recorded_reduction():
+    measured = json.loads((RESULTS / "co2.json").read_text(encoding="utf-8"))
+    before, after = measured["before"], measured["patched"]
+    assert before["scores"]["1"]["measured_mae"] < before["reference_mae"]
+    assert before["reference_mae"] == after["reference_mae"]
+    for results in (before, after):
+        assert results["weeks"] - results["lag"] == results["windows"] * results["horizon"]
+        assert (
+            results["observed_targets"] + results["missing_targets"]
+            == results["weeks"] - results["lag"]
+        )
+        assert set(results["scores"]) == {"1", "8", "32", "-1"}
+        for size, data in results["scores"].items():
+            assert data["measured_mae"] == pytest.approx(data["reconstructed_mae"], abs=1e-12)
+            if results is after or size == "-1":
+                assert data["status"] == "pass"
+                assert data["measured_mae"] == pytest.approx(
+                    results["reference_mae"], abs=1e-12
+                )
+            else:
+                assert data["status"] == "mismatch" and data["moved_share"] > 0

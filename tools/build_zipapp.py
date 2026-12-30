@@ -9,8 +9,11 @@ PACKAGE = ROOT / "src" / "lossroute"
 ENTRY = b"from lossroute.cli import main\nraise SystemExit(main())\n"
 
 
-def build(output):
+def build(output, *, forecast=False):
     files = {"__main__.py": ENTRY, "LICENSE": (ROOT / "LICENSE").read_bytes()}
+    if forecast:
+        files["forecast_check.py"] = (ROOT / "examples/field/forecast_check.py").read_bytes()
+        files["__main__.py"] = b"from forecast_check import main\nraise SystemExit(main())\n"
     for path in PACKAGE.iterdir():
         if path.suffix == ".py" or path.name in {"py.typed", "viewer.html"}:
             files[f"lossroute/{path.name}"] = path.read_bytes()
@@ -26,7 +29,10 @@ def build(output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=ROOT / "dist" / "lossroute.pyz")
+    parser.add_argument("--forecast", action="store_true", help="build the CSV example")
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    build(args.out)
-    print(args.out)
+    name = "lossroute-forecast.pyz" if args.forecast else "lossroute.pyz"
+    output = args.out or ROOT / "dist" / name
+    build(output, forecast=args.forecast)
+    print(output)

@@ -2,6 +2,8 @@
 
 Three small CPU experiments show how validation groups, floating-point precision and padding can affect a loss. Each uses synthetic inputs and a real library call.
 
+The [field downloads](https://github.com/bayrameker/lossroute/releases/tag/field-checks-2026-12-30) include a standalone [CSV comparison](../../docs/forecast-check.md), an [offline gallery](https://github.com/bayrameker/lossroute/releases/download/field-checks-2026-12-30/LossRoute-Maps.html) and the [measurement data](https://github.com/bayrameker/lossroute/releases/download/field-checks-2026-12-30/lossroute-measurements.json).
+
 ## Read the first measurement offline
 
 Download [lossroute.pyz](https://github.com/bayrameker/lossroute/releases/download/v0.1.0/lossroute.pyz) and [observed.json](observed.json) into the same directory. With Python 3.10 or later, run
@@ -36,7 +38,7 @@ python examples/field/neuralforecast_validation.py --out reports/nf
 
 With one window per group, averaging the two local means gives `(1 + 5) / 2 = 3`. Weighting them by observed counts gives `(1 + 2 × 5) / 3 = 11/3`. The all-observed control passes at every size. The script measures coefficients with `validation_step` and independently reads validation scores from six `fit` calls. The keys in `scores.json` are the group sizes. Each pair lists the scores for predictions 0 and 7 in that order. `observed.json` is the first masked measurement.
 
-I reproduced this on [3.4.1](https://pypi.org/project/neuralforecast/3.4.1/), [8930db1](https://github.com/Nixtla/neuralforecast/blob/8930db1d986a5591ff3e02a51fb423f26bd87bee/neuralforecast/common/_base_model.py#L2702-L2736) and [fbc5d2e](https://github.com/Nixtla/neuralforecast/tree/fbc5d2e0c7dab69904617ce921fe657eed1fb921). Combining error sums and effective weights across groups fixed the ranking in a local test for built-in MAE. MSE needs the same weights on squared errors. Nonlinear metrics such as RMSE require their own aggregation rules.
+I reproduced this on [3.4.1](https://pypi.org/project/neuralforecast/3.4.1/), [8930db1](https://github.com/Nixtla/neuralforecast/blob/8930db1d986a5591ff3e02a51fb423f26bd87bee/neuralforecast/common/_base_model.py#L2702-L2736) and [fbc5d2e](https://github.com/Nixtla/neuralforecast/tree/fbc5d2e0c7dab69904617ce921fe657eed1fb921). [The proposed change](https://github.com/Nixtla/neuralforecast/pull/1892) combines error sums and effective weights across groups. It fixed the ranking in local tests for built-in MAE. [The same check on weekly CO₂ observations](../../docs/forecast-check.md) held 2,232 predictions fixed. MSE needs the same weights on squared errors. Nonlinear metrics such as RMSE require their own aggregation rules.
 
 For a quick comparison, try `-1` when all windows in a loader batch fit in memory. That keeps this example together. Separate loader batches and distributed workers still need correct aggregation.
 
@@ -58,7 +60,7 @@ python examples/field/forecasting_mae.py --out reports/mae
 
 The test in [#2604](https://github.com/sktime/pytorch-forecasting/pull/2604) covers a large denominator. Raising the error to 1 also makes the numerator 65,536, outside the finite FP16 range. The fallback substitutes a constant 1e9 before division. LossRoute reports **inconclusive** for the detached gradient. The direct call establishes the wrong scalar independently.
 
-I saw the overflow on [dbea3a5](https://github.com/sktime/pytorch-forecasting/tree/dbea3a5dcd48678c3630888045c4e64efb54db6a) and the PR revision above. A local change to accumulate the sum in the promoted metric dtype restored MAE 1 and a gradient of 1/65,536 at every position with the default FP32 metric state. The separate zero-weight row check passes on that PR. It uses a weighted-mean objective.
+I saw the overflow on [dbea3a5](https://github.com/sktime/pytorch-forecasting/tree/dbea3a5dcd48678c3630888045c4e64efb54db6a) and the PR revision above. [Accumulating the sum in the promoted metric dtype](https://github.com/sktime/pytorch-forecasting/pull/2604#issuecomment-8223914839) restored MAE 1 locally and a gradient of 1/65,536 at every position with the default FP32 metric state. The separate zero-weight row check passes on that PR. It uses a weighted-mean objective.
 
 ### TorchRL · padding in overlapping action chunks
 
