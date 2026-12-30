@@ -1,0 +1,7 @@
+{
+  "name": "Per-step gradient captured before clipping",
+  "objective": "mean",
+  "weights": [1, 1],
+  "mask": [[true, false, false], [true, true, true]],
+  "observed": [[0.5, 0, 0], [0.1666666667, 0.1666666667, 0.1666666667]]
+}

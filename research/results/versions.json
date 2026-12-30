@@ -1,0 +1,11 @@
+{
+  "python": "3.12.13",
+  "torch": "2.16.0+cpu",
+  "keras": "3.16.0",
+  "numpy": "2.4.6",
+  "trl": "1.21.0",
+  "transformers": "5.27.1",
+  "datasets": "5.2.0",
+  "accelerate": "1.16.0",
+  "tokenizers": "0.23.3"
+}

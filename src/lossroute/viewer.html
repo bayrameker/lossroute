@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<title>LossRoute · Training loss audit</title>
+<style>
+:root{
+ --bg:#f4f5f1;--panel:#fff;--line:#cfd7d1;--ink:#172d2a;--muted:#50635e;
+ --teal:#086253;--wash:#e0f3ea;--soft:#f0f3f0;--amber:#914012;--warm:#ffebdb;
+ --key:#124d42;--focus:#5951ca;--add:#973814;--remove:#185a80;--cold:#e3effa;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+ font-variant-numeric:tabular-nums; background:var(--bg);color:var(--ink)
+}
+@media (prefers-color-scheme:dark){
+ :root{--bg:#101917;--panel:#182622;--line:#40544b;--ink:#edf5ee;--muted:#b1c6be;
+ --teal:#97e2c7;--wash:#153f34;--soft:#202f2b;--amber:#ffc79d;--warm:#4e3023;
+ --key:#14372d;--focus:#b0a7ff;--add:#ffbd96;--remove:#abdaf3;--cold:#193449}
+}
+*{box-sizing:border-box}
+body,h1,h2,p,figure,dl,dd{margin:0}
+header{background:#102e28;color:#f9fff9}
+.wrap{width:min(1112px,92%);margin:auto}
+.bar,.brand,.controls,.summary,.tagline,.tools,.stat,.legend,.step,.foot,figcaption,.buttons{display:flex;align-items:center;gap:14px}
+.bar,.summary,figcaption,.step,.foot{justify-content:space-between}
+.bar{min-height:70px}
+.brand{font-size:22px;font-weight:650;letter-spacing:-.7px;gap:9px}
+.brand span{border-left:1px solid #5b776e;padding-left:17px;margin-left:10px;font-size:14px;font-weight:400;color:#d4e4de;letter-spacing:0}
+#save{background:transparent;color:#fff;border:1px solid #80a39b;display:flex;align-items:center;gap:10px}
+#save:hover{background:#2b493e}
+button,select{font:inherit;border:1px solid var(--line);border-radius:8px;font-size:14px;cursor:pointer;background:var(--panel);color:var(--ink);font-weight:550;min-height:40px;padding:8px 14px}
+button:hover,select:hover{border-color:var(--teal);background:var(--soft)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,select:focus-visible,summary:focus-visible, [tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+#save:focus-visible{outline-color:#d6ff82}
+.controls{margin:26px 0 30px;gap:20px;align-items:flex-end}
+label{flex:1;min-width:0}
+label:first-child{flex:2}
+.meta,dt,.caption,.tag{font:600 12px/1.5 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+label>span,dt,.caption{color:var(--muted)}
+select{display:block;width:100%;margin-top:5px;height:46px;font-size:16px;text-overflow:ellipsis}
+.summary{gap:30px;align-items:stretch;margin-bottom:24px}
+.summary>div{flex:1;min-width:0}
+.tagline{gap:11px;flex-wrap:wrap}
+.tag{border-radius:5px;padding:4px 9px;background:var(--wash);color:var(--teal);letter-spacing:.04em}
+.tag.mismatch{background:var(--warm);color:var(--amber)}
+.tag.inconclusive{background:var(--cold);color:var(--remove)}
+h1{font-size:clamp(26px,3.3vw,42px);line-height:1.13;font-weight:630;letter-spacing:-.045em;margin:12px 0 8px;overflow-wrap:anywhere}
+h2{font-size:20px;line-height:1.25;letter-spacing:-.5px}
+p,.small{color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+.stat{gap:0;align-items:center;max-width:100%;flex-wrap:wrap}
+.stat>div{border-left:1px solid var(--line);padding:4px 20px;min-width:132px}
+.stat>div:last-child{padding-right:0}
+dd{font-size:29px;font-weight:600;letter-spacing:-1.1px;line-height:1.5}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+figure,.sandbox,.empty{border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:21px 24px}
+figcaption{font-size:18px;font-weight:650;letter-spacing:-.35px}
+figcaption span{color:var(--muted);font:13px var(--mono);letter-spacing:0}
+.scroll{overflow:auto;padding:3px}
+table{width:100%;border-spacing:5px;margin:9px 0 0;table-layout:fixed}
+th,td{text-align:center;padding:0}
+th{font:500 13px var(--mono);color:var(--muted)}
+thead th{height:27px}
+th:first-child{text-align:left;width:86px}
+th small{display:block;font:12px var(--mono);margin-top:4px}
+td{font:600 clamp(14px,1.5vw,19px) var(--mono);height:68px;background:var(--soft);border-radius:7px;line-height:1.4;overflow-wrap:anywhere}
+td span{display:block;font-size:12px;font-weight:500}
+td.on{background:var(--wash);color:var(--teal)}
+td.gain{background:var(--warm);color:var(--add);box-shadow:inset 0 0 0 1px var(--add)}
+td.drop{background:var(--cold);color:var(--remove);box-shadow:inset 0 0 0 1px var(--remove)}
+td.pad{background-image:repeating-linear-gradient(-45deg,transparent 0,transparent 4px,#85969326 4px,#85969326 6px)}
+.legend{gap:18px;flex-wrap:wrap;margin:13px 0 26px;color:var(--muted);font-size:13px}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;border:1px solid var(--muted)}
+.legend .up{background:var(--warm);border-color:var(--add)}
+.legend .down{background:var(--cold);border-color:var(--remove)}
+.legend .pad{background:repeating-linear-gradient(-45deg,var(--panel),var(--panel) 2px,var(--muted) 2px,var(--muted) 3px)}
+.sandbox{padding:24px}
+.sandbox p{margin:6px 0}
+.buttons{flex-wrap:wrap;gap:7px}
+.buttons .primary{background:var(--key);border:1px solid #497c6d;color:#fff}
+.buttons .primary:hover{background:#215c4e}
+.replay{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-top:8px}
+.replay table{margin:0}
+.replay td{height:42px}
+.cell{width:100%;min-height:43px;background:var(--soft);font:600 17px var(--mono);border:1px solid var(--line)}
+.cell[aria-pressed=true]{background:var(--key);border-color:#67958a;color:white}
+.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.results dd{font:600 clamp(17px,2.1vw,25px)/1.8 var(--mono);overflow-wrap:anywhere}
+#verified{font:13px/1.5 var(--mono);color:var(--teal);margin-top:12px}
+#pager{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;align-items:center}
+#pager span{font-size:14px}
+details{margin:20px 0;padding:16px 0;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600}
+details p{max-width:85ch;padding-top:10px}
+.foot{padding:18px 0 30px;gap:16px;border-top:1px solid var(--line);flex-wrap:wrap;font:12px var(--mono);color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:850px){
+ .summary,.step{flex-direction:column;align-items:flex-start;gap:16px}
+ .stat>div{padding:0 20px;min-width:0}
+ .stat>div:first-child{padding-left:0;border-left:none}
+ .stat dd{font-size:23px}
+ .replay{grid-template-columns:1fr;gap:16px}
+ figure{padding:15px 11px}th:first-child{width:70px}
+ .cards{gap:12px}
+}
+@media(max-width:690px){
+ .cards{grid-template-columns:minmax(0,1fr)}
+ .controls{display:block;margin:14px 0 21px}
+ .controls label{display:block;margin:8px 0}
+ .brand span,.hide-small{display:none}
+ .bar{min-height:58px}
+ .tagline{gap:6px}
+ select{font-size:15px;height:44px}
+ .sandbox{padding:17px 12px}
+ .meta,.caption,dt{font-size:11px}
+ .wrap{width:92%}
+ .legend{margin-bottom:18px;gap:6px 14px}
+ .stat>div{padding:0 12px}
+ td{height:56px;font-size:16px}
+ .results{gap:5px}
+ .results dd{font-size:16px}
+ .buttons button{padding:7px 10px}
+}
+@media(max-width:350px){.buttons{gap:5px}.buttons button{padding:7px 8px;font-size:13px}.buttons .primary{flex-basis:100%}.buttons button{flex:1}}
+@media print{header{background:white;color:black}#save,.buttons,#pager{display:none}.sandbox,figure{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg aria-hidden="true" width="31" height="31" viewBox="0 0 32 32" fill="none">
+<path d="M3 3h10v10H3zM19 19h10v10H19z" fill="#cdf58a"/><path d="M24 3v6a15 15 0 0 1-15 15H3" stroke="#fff" stroke-width="5"/></svg>LossRoute<span>Training loss audit</span></div>
+<button id="save"><svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 20 20"><path d="M10 1v11m-5-5 5 5 5-5M2 12v5h16v-5"/></svg>Save JSON</button>
+</div></header>
+<main class="wrap">
+<noscript>This offline report needs JavaScript to display the measured grids. The same results are available from the command line.</noscript>
+<section class="controls" aria-label="Select a measurement">
+<label><span class="meta">Experiment</span><select id="experiments"></select></label>
+<label><span class="meta">Weight setting</span><select id="runs"></select></label>
+</section>
+<section class="summary" aria-live="polite" aria-atomic="true">
+<div>
+<div class="tagline"><span id="status" class="tag"></span><span class="caption" id="method"></span></div>
+<h1 id="headline"></h1><p id="subtitle"></p>
+</div>
+<dl class="stat" id="stats">
+<div><dt>Scale</dt><dd id="ratio"></dd></div><div><dt>Moved</dt><dd id="moved"></dd></div>
+</dl></section>
+<div id="pager" hidden>
+<button id="prevrow">Previous rows</button><button id="nextrow">Next rows</button>
+<button id="prevcol">Previous steps</button><button id="nextcol">Next steps</button><span id="page" aria-live="polite"></span>
+</div>
+<section class="cards" id="cards" aria-label="Coefficient comparison">
+<figure><figcaption>Expected <span id="expTotal"></span></figcaption><div class="scroll" id="expected"></div></figure>
+<figure><figcaption>Measured <span id="obsTotal"></span></figcaption><div class="scroll" id="observed"></div></figure>
+</section>
+<div class="legend" id="legend"><span><i class="up"></i>More weight (+)</span><span><i class="down"></i>Less weight (−)</span><span><i class="pad"></i>Masked position</span><span>W = row weight</span></div>
+<section class="sandbox" id="sandbox" aria-labelledby="sampleTitle">
+<div class="step"><div><h2 id="sampleTitle">Test a loss grid</h2><p>Toggle cells to compare the two maps on the same input.</p></div>
+<div class="buttons"><button id="witness" class="primary">Show largest gap</button><button id="ones">All ones</button><button id="clear">Clear</button></div></div>
+<div class="replay">
+<div class="scroll" id="input"></div>
+<div>
+<dl class="results" aria-live="polite" aria-atomic="true"><div><dt>Expected</dt><dd id="xexp"></dd></div><div><dt>Predicted</dt><dd id="xobs"></dd></div><div><dt>Gap</dt><dd id="gap"></dd></div></dl>
+<p id="verified"></p></div>
+</div>
+</section>
+<details><summary>How to read this experiment</summary>
+<p id="description"></p><p id="explain"></p>
+<p>The expected coefficients follow the chosen objective. Scale divides measured total weight by expected total weight. Moved is the total variation distance after normalizing each grid to sum to one. A dash marks an undefined quantity.</p>
+<p id="limits"></p><p id="parameters"></p>
+</details>
+</main>
+<footer class="wrap foot"><span>LOSSROUTE / V1</span><span>Offline report · No network required</span></footer>
+<script type="application/json" id="payload">__LOSSROUTE_DATA__</script>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const text=(id,val)=>{byId(id).textContent=val};
+const reports=JSON.parse(byId("payload").textContent);
+const num=v=>v==null?"—":String(Number(v.toPrecision(5)));
+const pct=v=>v==null?"—":num(v*100)+"%";
+const tags={basis:"Forward probes",autograd:"Automatic differentiation",external:"External coefficients"};
+const objectives={
+  sum:"Multiply each valid cell by its row weight, then sum.",
+  mean:"Divide the weighted sum by the count of valid positions, including valid positions with zero weight.",
+  weighted_mean:"Divide by the sum of weights over valid positions. A row’s weight counts once per valid position.",
+  sequence_mean:"Average the valid cells in each nonempty row, multiply by that row’s weight and average the resulting rows.",
+  weighted_sequence_mean:"Take a weighted average of the means of nonempty rows, dividing by their total row weight."
+};
+const R=5,C=5;
+let report,run,n,m,row,col,inputs,mode;
+const options=(id,names)=>byId(id).replaceChildren(...names.map((s,i)=>new Option(s,String(i))));
+options("experiments",reports.map((r,i)=>String(i+1).padStart(2,"0")+"  /  "+r.name));
+function choose(){
+ report=reports[byId("experiments").selectedIndex];
+ options("runs",report.cases.map((c,i)=>(i===0?"Given weights":c.label)+" · "+c.status));
+ selectRun()
+}
+function selectRun(){
+ run=report.cases[byId("runs").selectedIndex];
+ n=run.weights.length;m=run.mask[0].length;
+ const known=run.observed!==null;
+ byId("status").className="tag "+run.status;
+ text("status",run.status);
+ text("method",tags[report.method]+"  /  "+report.objective.replaceAll("_"," "));
+ text("ratio",run.scale==null?"—":num(run.scale)+"×");
+ text("moved",pct(run.moved_share));
+ text("expTotal","Total "+num(run.expected_total));
+ text("obsTotal","Total "+num(run.observed_total));
+ const f=run.findings;
+ let title="Weights match the objective";
+ let info="All measured coefficients agree within the configured tolerances.";
+ if(!known){
+   title="No reliable map";
+   info=f.join(", ").replaceAll("_"," ")+" · "+run.detail;
+ }else if(f.length){
+   title=f.includes("distribution")?"Weight moved between targets":
+     f.includes("scale")?"The total weight changed":f.includes("offset")?"The baseline changed":"Unexpected coefficients";
+   info=f.includes("padding")?"A masked position affects the result.":
+        f.includes("zero_weight")?"A row with weight zero still affects the result.":
+        f.includes("aggregate")?"Small cell differences add up beyond the batch tolerance.":
+        f.includes("negative")?"At least one coefficient is negative.":
+        f.includes("distribution")?"The relative contribution of the targets changed.":
+        f.includes("offset")?"An all-zero loss grid produced "+num(run.offset)+".":
+        "The measured coefficients differ from the declared objective.";
+ }
+ text("headline",title);text("subtitle",info);
+ text("description",report.name+" · "+run.label);
+ text("explain",objectives[report.objective]);
+ text("limits",report.method==="external"?
+ "Supplied coefficients are treated as a linear model. The gap is a prediction from that model. No original function was run.":
+ "The controls test linearity at a few inputs. They cannot establish it for every possible input. Only the original largest-gap example has an additional direct replay on mismatch. Editing the input uses the inferred map.");
+ text("parameters",n+" rows × "+m+" steps. Absolute tolerance "+report.atol+", relative tolerance "+report.rtol+". "+report.calls+" calls across "+report.cases.length+" settings.");
+ for(const id of ["cards","legend","sandbox","stats"])byId(id).hidden=!known;
+ byId("pager").hidden=!known||(n<=R&&m<=C);
+ if(!known)return;
+ byId("witness").hidden=!run.witness;
+ setInput(run.witness?"witness":"ones")
+}
+function setInput(which){
+ mode=which;
+ inputs=Array.from({length:n},()=>Array(m).fill(which==="ones"?1:0));
+ if(which==="witness"){
+   for(const [i,j] of run.witness.active)inputs[i][j]=1;
+ }
+ const [a,b]=run.witness?.active[0]??[0,0];
+ row=which==="witness"?Math.floor(a/R)*R:0;
+ col=which==="witness"?Math.floor(b/C)*C:0;
+ showPage()
+}
+function cell(tr,tag,label){
+ const el=document.createElement(tag);el.textContent=label;tr.append(el);return el
+}
+function draw(kind){
+ const edit=kind==="input";
+ const table=document.createElement("table");
+ table.setAttribute("aria-label",edit?"Editable zero and one loss grid":kind+" coefficients");
+ const columns=Math.min(m-col,C);
+ table.style.minWidth=(80+columns*(edit?48:78))+"px";
+ const head=table.createTHead().insertRow();
+ cell(head,"th","Sample").scope="col";
+ for(let j=col;j<Math.min(m,col+C);j++)cell(head,"th","T"+j).scope="col";
+ const body=table.createTBody();
+ for(let i=row;i<Math.min(n,row+R);i++){
+   const tr=body.insertRow(),th=cell(tr,"th","Row "+i);
+   th.scope="row";cell(th,"small","W "+num(run.weights[i]));
+   for(let j=col;j<Math.min(m,col+C);j++){
+     const td=cell(tr,"td","");
+     if(!run.mask[i][j]){td.className="pad";td.title="Masked position"}
+     if(edit){
+       const btn=cell(td,"button",String(inputs[i][j]));
+       const updateCell=()=>{
+         btn.textContent=String(inputs[i][j]);
+         btn.setAttribute("aria-label",inputs[i][j]+" · Loss at row "+i+", step "+j+(run.mask[i][j]?"":", masked"));
+         btn.setAttribute("aria-pressed",String(Boolean(inputs[i][j])))
+       };
+       updateCell();btn.className="cell";
+       btn.onclick=()=>{
+         mode="manual";inputs[i][j]=1-inputs[i][j];
+         updateCell();showTotals()
+       };
+     }else{
+       const e=run.expected[i][j],v=run[kind][i][j],d=v-e;
+       td.textContent=num(v);td.title=(td.title?td.title+" · ":"")+String(v);
+       if(Math.abs(d)>report.atol+report.rtol*Math.abs(e)){
+         td.classList.add(d>0?"gain":"drop");cell(td,"span",(d>0?"+":"")+num(d))
+       }else if(v!==0)td.classList.add("on");
+     }
+   }
+ }
+ const box=byId(kind);box.replaceChildren(table);
+ if(box.scrollWidth>box.clientWidth&&!edit){box.tabIndex=0;box.setAttribute("role","region");box.setAttribute("aria-label","Scroll "+kind+" table")}
+ else{box.removeAttribute("tabindex");box.removeAttribute("role");box.removeAttribute("aria-label")}
+}
+function showPage(){
+ for(const id of ["expected","observed","input"])draw(id);
+ byId("prevrow").disabled=row===0;byId("nextrow").disabled=row+R>=n;
+ byId("prevcol").disabled=col===0;byId("nextcol").disabled=col+C>=m;
+ text("page","Rows "+row+"–"+(Math.min(n,row+R)-1)+" of "+n+", steps "+col+"–"+(Math.min(m,col+C)-1)+" of "+m);
+ showTotals()
+}
+function showTotals(){
+ let e=0,o=run.offset??0;
+ for(let i=0;i<n;i++)for(let j=0;j<m;j++)if(inputs[i][j]){
+   e+=run.expected[i][j];o+=run.observed[i][j]
+ }
+ text("xexp",num(e));text("xobs",num(o));text("gap",num(Math.abs(e-o)));
+ text("verified",mode==="witness"&&run.witness.replayed!=null?
+   "Confirmed by replay · "+num(run.witness.replayed):
+   "Calculated from the coefficient maps")
+}
+byId("experiments").onchange=choose;
+byId("runs").onchange=selectRun;
+for(const id of ["witness","ones","clear"])byId(id).onclick=()=>setInput(id);
+for(const id of ["prevrow","nextrow","prevcol","nextcol"])byId(id).onclick=()=>{
+ const dir=id.startsWith("next")?1:-1;
+ if(id.endsWith("row"))row+=dir*R;else col+=dir*C;
+ showPage()
+};
+byId("save").onclick=()=>{
+ const file=new Blob([JSON.stringify(reports,null,2)+"\n"],{type:"application/json"});
+ const url=URL.createObjectURL(file),link=document.createElement("a");
+ link.href=url;link.download="lossroute.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+};
+choose()
+</script>
+</body>
+</html>

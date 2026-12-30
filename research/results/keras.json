@@ -1,0 +1,291 @@
+[
+  {
+    "schema": "lossroute.report/v1",
+    "name": "Keras 3.16.0 / torch / flat / sum_over_batch_size",
+    "status": "mismatch",
+    "objective": "mean",
+    "method": "basis",
+    "atol": 1e-06,
+    "rtol": 1e-05,
+    "calls": 11,
+    "cases": [
+      {
+        "label": "given",
+        "status": "mismatch",
+        "findings": [
+          "zero_weight",
+          "distribution"
+        ],
+        "detail": "",
+        "weights": [
+          0.0,
+          2.0
+        ],
+        "mask": [
+          [
+            true,
+            true
+          ],
+          [
+            true,
+            true
+          ]
+        ],
+        "expected": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5
+          ]
+        ],
+        "observed": [
+          [
+            0.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.5
+          ]
+        ],
+        "expected_total": 1.0,
+        "observed_total": 1.0,
+        "scale": 1.0,
+        "moved_share": 0.5,
+        "offset": 0.0,
+        "witness": {
+          "active": [
+            [
+              0,
+              1
+            ]
+          ],
+          "expected": 0.0,
+          "predicted": 0.5,
+          "replayed": 0.5
+        }
+      }
+    ]
+  },
+  {
+    "schema": "lossroute.report/v1",
+    "name": "Keras 3.16.0 / torch / tiled / sum_over_batch_size",
+    "status": "pass",
+    "objective": "mean",
+    "method": "basis",
+    "atol": 1e-06,
+    "rtol": 1e-05,
+    "calls": 10,
+    "cases": [
+      {
+        "label": "given",
+        "status": "pass",
+        "findings": [],
+        "detail": "",
+        "weights": [
+          0.0,
+          2.0
+        ],
+        "mask": [
+          [
+            true,
+            true
+          ],
+          [
+            true,
+            true
+          ]
+        ],
+        "expected": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5
+          ]
+        ],
+        "observed": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5
+          ]
+        ],
+        "expected_total": 1.0,
+        "observed_total": 1.0,
+        "scale": 1.0,
+        "moved_share": 0.0,
+        "offset": 0.0,
+        "witness": null
+      }
+    ]
+  },
+  {
+    "schema": "lossroute.report/v1",
+    "name": "Keras 3.16.0 / torch / column / mean_with_sample_weight",
+    "status": "mismatch",
+    "objective": "weighted_mean",
+    "method": "basis",
+    "atol": 1e-06,
+    "rtol": 1e-05,
+    "calls": 13,
+    "cases": [
+      {
+        "label": "given",
+        "status": "mismatch",
+        "findings": [
+          "scale"
+        ],
+        "detail": "",
+        "weights": [
+          1.0,
+          2.0
+        ],
+        "mask": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "expected": [
+          [
+            0.1111111111111111,
+            0.1111111111111111,
+            0.1111111111111111
+          ],
+          [
+            0.2222222222222222,
+            0.2222222222222222,
+            0.2222222222222222
+          ]
+        ],
+        "observed": [
+          [
+            0.3333333432674408,
+            0.3333333432674408,
+            0.3333333432674408
+          ],
+          [
+            0.6666666865348816,
+            0.6666666865348816,
+            0.6666666865348816
+          ]
+        ],
+        "expected_total": 1.0,
+        "observed_total": 3.000000089406967,
+        "scale": 3.000000089406967,
+        "moved_share": 0.0,
+        "offset": 0.0,
+        "witness": {
+          "active": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": 1.0,
+          "predicted": 3.000000089406967,
+          "replayed": 3.0
+        }
+      }
+    ]
+  },
+  {
+    "schema": "lossroute.report/v1",
+    "name": "Keras 3.16.0 / torch / tiled / mean_with_sample_weight",
+    "status": "pass",
+    "objective": "weighted_mean",
+    "method": "basis",
+    "atol": 1e-06,
+    "rtol": 1e-05,
+    "calls": 12,
+    "cases": [
+      {
+        "label": "given",
+        "status": "pass",
+        "findings": [],
+        "detail": "",
+        "weights": [
+          1.0,
+          2.0
+        ],
+        "mask": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "expected": [
+          [
+            0.1111111111111111,
+            0.1111111111111111,
+            0.1111111111111111
+          ],
+          [
+            0.2222222222222222,
+            0.2222222222222222,
+            0.2222222222222222
+          ]
+        ],
+        "observed": [
+          [
+            0.1111111119389534,
+            0.1111111119389534,
+            0.1111111119389534
+          ],
+          [
+            0.2222222238779068,
+            0.2222222238779068,
+            0.2222222238779068
+          ]
+        ],
+        "expected_total": 1.0,
+        "observed_total": 1.0000000074505806,
+        "scale": 1.0000000074505806,
+        "moved_share": 0.0,
+        "offset": 0.0,
+        "witness": null
+      }
+    ]
+  }
+]

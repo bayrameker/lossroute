@@ -1,0 +1,118 @@
+[
+  {
+    "schema": "lossroute.report/v1",
+    "name": "TRL / DPOTrainer / SFT / use_weighting=False",
+    "status": "pass",
+    "objective": "mean",
+    "method": "external",
+    "atol": 1e-07,
+    "rtol": 1e-05,
+    "calls": 0,
+    "cases": [
+      {
+        "label": "given",
+        "status": "pass",
+        "findings": [],
+        "detail": "",
+        "weights": [
+          1.0,
+          1.0
+        ],
+        "mask": [
+          [
+            true
+          ],
+          [
+            true
+          ]
+        ],
+        "expected": [
+          [
+            0.5
+          ],
+          [
+            0.5
+          ]
+        ],
+        "observed": [
+          [
+            0.5
+          ],
+          [
+            0.5
+          ]
+        ],
+        "expected_total": 1.0,
+        "observed_total": 1.0,
+        "scale": 1.0,
+        "moved_share": 0.0,
+        "offset": null,
+        "witness": null
+      }
+    ]
+  },
+  {
+    "schema": "lossroute.report/v1",
+    "name": "TRL / DPOTrainer / SFT / use_weighting=True",
+    "status": "mismatch",
+    "objective": "mean",
+    "method": "external",
+    "atol": 1e-07,
+    "rtol": 1e-05,
+    "calls": 0,
+    "cases": [
+      {
+        "label": "given",
+        "status": "mismatch",
+        "findings": [
+          "distribution"
+        ],
+        "detail": "",
+        "weights": [
+          1.2487651109695435,
+          0.8033999800682068
+        ],
+        "mask": [
+          [
+            true
+          ],
+          [
+            true
+          ]
+        ],
+        "expected": [
+          [
+            0.6243825554847717
+          ],
+          [
+            0.4016999900341034
+          ]
+        ],
+        "observed": [
+          [
+            0.5130412578582764
+          ],
+          [
+            0.5130412578582764
+          ]
+        ],
+        "expected_total": 1.0260825455188751,
+        "observed_total": 1.0260825157165527,
+        "scale": 0.999999970955239,
+        "moved_share": 0.10851103862119638,
+        "offset": null,
+        "witness": {
+          "active": [
+            [
+              0,
+              0
+            ]
+          ],
+          "expected": 0.6243825554847717,
+          "predicted": 0.5130412578582764,
+          "replayed": null
+        }
+      }
+    ]
+  }
+]

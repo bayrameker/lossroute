@@ -1,0 +1,546 @@
+[
+  {
+    "schema": "lossroute.report/v1",
+    "name": "CPU DDP / local mean / lengths (1, 3)",
+    "status": "mismatch",
+    "objective": "mean",
+    "method": "external",
+    "atol": 1e-07,
+    "rtol": 1e-05,
+    "calls": 0,
+    "cases": [
+      {
+        "label": "given",
+        "status": "mismatch",
+        "findings": [
+          "distribution"
+        ],
+        "detail": "",
+        "weights": [
+          1.0,
+          1.0
+        ],
+        "mask": [
+          [
+            true,
+            false,
+            false
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "expected": [
+          [
+            0.25,
+            0.0,
+            0.0
+          ],
+          [
+            0.25,
+            0.25,
+            0.25
+          ]
+        ],
+        "observed": [
+          [
+            0.5,
+            0.0,
+            0.0
+          ],
+          [
+            0.16666666666666666,
+            0.16666666666666666,
+            0.16666666666666666
+          ]
+        ],
+        "expected_total": 1.0,
+        "observed_total": 1.0,
+        "scale": 1.0,
+        "moved_share": 0.25,
+        "offset": null,
+        "witness": {
+          "active": [
+            [
+              0,
+              0
+            ]
+          ],
+          "expected": 0.25,
+          "predicted": 0.5,
+          "replayed": null
+        }
+      }
+    ]
+  },
+  {
+    "schema": "lossroute.report/v1",
+    "name": "CPU DDP / global count / lengths (1, 3)",
+    "status": "pass",
+    "objective": "mean",
+    "method": "external",
+    "atol": 1e-07,
+    "rtol": 1e-05,
+    "calls": 0,
+    "cases": [
+      {
+        "label": "given",
+        "status": "pass",
+        "findings": [],
+        "detail": "",
+        "weights": [
+          1.0,
+          1.0
+        ],
+        "mask": [
+          [
+            true,
+            false,
+            false
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "expected": [
+          [
+            0.25,
+            0.0,
+            0.0
+          ],
+          [
+            0.25,
+            0.25,
+            0.25
+          ]
+        ],
+        "observed": [
+          [
+            0.25,
+            0.0,
+            0.0
+          ],
+          [
+            0.25,
+            0.25,
+            0.25
+          ]
+        ],
+        "expected_total": 1.0,
+        "observed_total": 1.0,
+        "scale": 1.0,
+        "moved_share": 0.0,
+        "offset": null,
+        "witness": null
+      }
+    ]
+  },
+  {
+    "schema": "lossroute.report/v1",
+    "name": "CPU DDP / local mean / lengths (2, 2)",
+    "status": "pass",
+    "objective": "mean",
+    "method": "external",
+    "atol": 1e-07,
+    "rtol": 1e-05,
+    "calls": 0,
+    "cases": [
+      {
+        "label": "given",
+        "status": "pass",
+        "findings": [],
+        "detail": "",
+        "weights": [
+          1.0,
+          1.0
+        ],
+        "mask": [
+          [
+            true,
+            true,
+            false
+          ],
+          [
+            true,
+            true,
+            false
+          ]
+        ],
+        "expected": [
+          [
+            0.25,
+            0.25,
+            0.0
+          ],
+          [
+            0.25,
+            0.25,
+            0.0
+          ]
+        ],
+        "observed": [
+          [
+            0.25,
+            0.25,
+            0.0
+          ],
+          [
+            0.25,
+            0.25,
+            0.0
+          ]
+        ],
+        "expected_total": 1.0,
+        "observed_total": 1.0,
+        "scale": 1.0,
+        "moved_share": 0.0,
+        "offset": null,
+        "witness": null
+      }
+    ]
+  },
+  {
+    "schema": "lossroute.report/v1",
+    "name": "CPU DDP / global count / lengths (2, 2)",
+    "status": "pass",
+    "objective": "mean",
+    "method": "external",
+    "atol": 1e-07,
+    "rtol": 1e-05,
+    "calls": 0,
+    "cases": [
+      {
+        "label": "given",
+        "status": "pass",
+        "findings": [],
+        "detail": "",
+        "weights": [
+          1.0,
+          1.0
+        ],
+        "mask": [
+          [
+            true,
+            true,
+            false
+          ],
+          [
+            true,
+            true,
+            false
+          ]
+        ],
+        "expected": [
+          [
+            0.25,
+            0.25,
+            0.0
+          ],
+          [
+            0.25,
+            0.25,
+            0.0
+          ]
+        ],
+        "observed": [
+          [
+            0.25,
+            0.25,
+            0.0
+          ],
+          [
+            0.25,
+            0.25,
+            0.0
+          ]
+        ],
+        "expected_total": 1.0,
+        "observed_total": 1.0,
+        "scale": 1.0,
+        "moved_share": 0.0,
+        "offset": null,
+        "witness": null
+      }
+    ]
+  },
+  {
+    "schema": "lossroute.report/v1",
+    "name": "CPU DDP / local mean / lengths (0, 3)",
+    "status": "mismatch",
+    "objective": "mean",
+    "method": "external",
+    "atol": 1e-07,
+    "rtol": 1e-05,
+    "calls": 0,
+    "cases": [
+      {
+        "label": "given",
+        "status": "mismatch",
+        "findings": [
+          "scale"
+        ],
+        "detail": "",
+        "weights": [
+          1.0,
+          1.0
+        ],
+        "mask": [
+          [
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "expected": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.3333333333333333,
+            0.3333333333333333,
+            0.3333333333333333
+          ]
+        ],
+        "observed": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.16666666666666666,
+            0.16666666666666666,
+            0.16666666666666666
+          ]
+        ],
+        "expected_total": 1.0,
+        "observed_total": 0.5,
+        "scale": 0.5,
+        "moved_share": 0.0,
+        "offset": null,
+        "witness": {
+          "active": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": 1.0,
+          "predicted": 0.5,
+          "replayed": null
+        }
+      }
+    ]
+  },
+  {
+    "schema": "lossroute.report/v1",
+    "name": "CPU DDP / global count / lengths (0, 3)",
+    "status": "pass",
+    "objective": "mean",
+    "method": "external",
+    "atol": 1e-07,
+    "rtol": 1e-05,
+    "calls": 0,
+    "cases": [
+      {
+        "label": "given",
+        "status": "pass",
+        "findings": [],
+        "detail": "",
+        "weights": [
+          1.0,
+          1.0
+        ],
+        "mask": [
+          [
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "expected": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.3333333333333333,
+            0.3333333333333333,
+            0.3333333333333333
+          ]
+        ],
+        "observed": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.3333333333333333,
+            0.3333333333333333,
+            0.3333333333333333
+          ]
+        ],
+        "expected_total": 1.0,
+        "observed_total": 1.0,
+        "scale": 1.0,
+        "moved_share": 0.0,
+        "offset": null,
+        "witness": null
+      }
+    ]
+  },
+  {
+    "schema": "lossroute.report/v1",
+    "name": "CPU DDP / local mean / lengths (0, 0)",
+    "status": "pass",
+    "objective": "mean",
+    "method": "external",
+    "atol": 1e-07,
+    "rtol": 1e-05,
+    "calls": 0,
+    "cases": [
+      {
+        "label": "given",
+        "status": "pass",
+        "findings": [],
+        "detail": "",
+        "weights": [
+          1.0,
+          1.0
+        ],
+        "mask": [
+          [
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false
+          ]
+        ],
+        "expected": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "observed": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "expected_total": 0.0,
+        "observed_total": 0.0,
+        "scale": null,
+        "moved_share": null,
+        "offset": null,
+        "witness": null
+      }
+    ]
+  },
+  {
+    "schema": "lossroute.report/v1",
+    "name": "CPU DDP / global count / lengths (0, 0)",
+    "status": "pass",
+    "objective": "mean",
+    "method": "external",
+    "atol": 1e-07,
+    "rtol": 1e-05,
+    "calls": 0,
+    "cases": [
+      {
+        "label": "given",
+        "status": "pass",
+        "findings": [],
+        "detail": "",
+        "weights": [
+          1.0,
+          1.0
+        ],
+        "mask": [
+          [
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false
+          ]
+        ],
+        "expected": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "observed": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "expected_total": 0.0,
+        "observed_total": 0.0,
+        "scale": null,
+        "moved_share": null,
+        "offset": null,
+        "witness": null
+      }
+    ]
+  }
+]
